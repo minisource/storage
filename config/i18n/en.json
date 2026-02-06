@@ -1,0 +1,48 @@
+{
+  "messages": {
+    "success": "Operation completed successfully",
+    "created": "Resource created successfully",
+    "updated": "Resource updated successfully",
+    "deleted": "Resource deleted successfully",
+    "file_uploaded": "File uploaded successfully",
+    "file_downloaded": "File downloaded successfully",
+    "folder_created": "Folder created successfully",
+    "share_created": "Share link created successfully",
+    "upload_started": "Upload session started",
+    "upload_completed": "Upload completed successfully",
+    "upload_chunk_received": "Chunk received successfully"
+  },
+  "errors": {
+    "internal_error": "An internal error occurred",
+    "not_found": "Resource not found",
+    "unauthorized": "Unauthorized access",
+    "forbidden": "Access forbidden",
+    "bad_request": "Invalid request",
+    "conflict": "Resource already exists",
+    "payload_too_large": "File too large",
+    "unsupported_media_type": "Unsupported file type",
+    "file_not_found": "File not found",
+    "folder_not_found": "Folder not found",
+    "share_not_found": "Share not found",
+    "share_expired": "Share link has expired",
+    "share_max_downloads": "Maximum downloads reached",
+    "share_password_required": "Password required to access share",
+    "share_password_invalid": "Invalid share password",
+    "upload_session_not_found": "Upload session not found",
+    "upload_session_expired": "Upload session has expired",
+    "chunk_out_of_order": "Chunk received out of order",
+    "invalid_chunk_size": "Invalid chunk size",
+    "storage_quota_exceeded": "Storage quota exceeded",
+    "invalid_file_type": "Invalid file type",
+    "file_too_large": "File exceeds maximum size limit",
+    "image_processing_failed": "Image processing failed",
+    "provider_unavailable": "Storage provider unavailable"
+  },
+  "validation": {
+    "required": "{{.Field}} is required",
+    "min_length": "{{.Field}} must be at least {{.Min}} characters",
+    "max_length": "{{.Field}} must be at most {{.Max}} characters",
+    "invalid_format": "{{.Field}} has invalid format",
+    "invalid_uuid": "Invalid ID format"
+  }
+}

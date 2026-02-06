@@ -1,0 +1,48 @@
+{
+  "messages": {
+    "success": "عملیات با موفقیت انجام شد",
+    "created": "منبع با موفقیت ایجاد شد",
+    "updated": "منبع با موفقیت به‌روزرسانی شد",
+    "deleted": "منبع با موفقیت حذف شد",
+    "file_uploaded": "فایل با موفقیت آپلود شد",
+    "file_downloaded": "فایل با موفقیت دانلود شد",
+    "folder_created": "پوشه با موفقیت ایجاد شد",
+    "share_created": "لینک اشتراک‌گذاری با موفقیت ایجاد شد",
+    "upload_started": "جلسه آپلود شروع شد",
+    "upload_completed": "آپلود با موفقیت تکمیل شد",
+    "upload_chunk_received": "قطعه با موفقیت دریافت شد"
+  },
+  "errors": {
+    "internal_error": "خطای داخلی رخ داده است",
+    "not_found": "منبع یافت نشد",
+    "unauthorized": "دسترسی غیرمجاز",
+    "forbidden": "دسترسی ممنوع",
+    "bad_request": "درخواست نامعتبر",
+    "conflict": "منبع از قبل وجود دارد",
+    "payload_too_large": "فایل بسیار بزرگ است",
+    "unsupported_media_type": "نوع فایل پشتیبانی نمی‌شود",
+    "file_not_found": "فایل یافت نشد",
+    "folder_not_found": "پوشه یافت نشد",
+    "share_not_found": "اشتراک یافت نشد",
+    "share_expired": "لینک اشتراک منقضی شده است",
+    "share_max_downloads": "حداکثر تعداد دانلود تمام شد",
+    "share_password_required": "رمز عبور برای دسترسی به اشتراک الزامی است",
+    "share_password_invalid": "رمز عبور اشتراک نامعتبر است",
+    "upload_session_not_found": "جلسه آپلود یافت نشد",
+    "upload_session_expired": "جلسه آپلود منقضی شده است",
+    "chunk_out_of_order": "قطعه به ترتیب دریافت نشد",
+    "invalid_chunk_size": "اندازه قطعه نامعتبر است",
+    "storage_quota_exceeded": "سهمیه ذخیره‌سازی تمام شده است",
+    "invalid_file_type": "نوع فایل نامعتبر است",
+    "file_too_large": "فایل از حداکثر اندازه مجاز بزرگتر است",
+    "image_processing_failed": "پردازش تصویر با خطا مواجه شد",
+    "provider_unavailable": "ارائه‌دهنده ذخیره‌سازی در دسترس نیست"
+  },
+  "validation": {
+    "required": "{{.Field}} الزامی است",
+    "min_length": "{{.Field}} باید حداقل {{.Min}} کاراکتر باشد",
+    "max_length": "{{.Field}} باید حداکثر {{.Max}} کاراکتر باشد",
+    "invalid_format": "فرمت {{.Field}} نامعتبر است",
+    "invalid_uuid": "فرمت شناسه نامعتبر است"
+  }
+}

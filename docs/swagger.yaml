@@ -1,0 +1,1219 @@
+basePath: /api/v1
+definitions:
+  github_com_minisource_storage_internal_models.CreateFolderRequest:
+    properties:
+      created_by:
+        type: string
+      description:
+        type: string
+      is_public:
+        type: boolean
+      metadata:
+        $ref: '#/definitions/github_com_minisource_storage_internal_models.JSON'
+      name:
+        maxLength: 255
+        type: string
+      parent_id:
+        type: string
+      tenant_id:
+        type: string
+    required:
+    - created_by
+    - name
+    - tenant_id
+    type: object
+  github_com_minisource_storage_internal_models.CreateSettingRequest:
+    properties:
+      description:
+        type: string
+      is_secret:
+        type: boolean
+      key:
+        maxLength: 255
+        type: string
+      tenant_id:
+        type: string
+      type:
+        description: string, int, bool, json
+        type: string
+      value:
+        type: string
+    required:
+    - key
+    - tenant_id
+    - value
+    type: object
+  github_com_minisource_storage_internal_models.CreateShareRequest:
+    properties:
+      allow_preview:
+        type: boolean
+      created_by:
+        type: string
+      expires_at:
+        type: string
+      file_id:
+        type: string
+      max_downloads:
+        type: integer
+      password:
+        type: string
+    required:
+    - created_by
+    - file_id
+    type: object
+  github_com_minisource_storage_internal_models.CreateUploadSessionRequest:
+    properties:
+      file_name:
+        maxLength: 255
+        type: string
+      folder_id:
+        type: string
+      hash:
+        description: Expected hash for verification
+        type: string
+      mime_type:
+        type: string
+      tenant_id:
+        type: string
+      total_size:
+        minimum: 1
+        type: integer
+      uploaded_by:
+        type: string
+    required:
+    - file_name
+    - mime_type
+    - tenant_id
+    - total_size
+    - uploaded_by
+    type: object
+  github_com_minisource_storage_internal_models.JSON:
+    additionalProperties: true
+    type: object
+  github_com_minisource_storage_internal_models.UpdateFileRequest:
+    properties:
+      expires_at:
+        type: string
+      folder_id:
+        type: string
+      is_public:
+        type: boolean
+      metadata:
+        $ref: '#/definitions/github_com_minisource_storage_internal_models.JSON'
+      name:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+    type: object
+  github_com_minisource_storage_internal_models.UpdateFolderRequest:
+    properties:
+      description:
+        type: string
+      is_public:
+        type: boolean
+      metadata:
+        $ref: '#/definitions/github_com_minisource_storage_internal_models.JSON'
+      name:
+        type: string
+      parent_id:
+        type: string
+    type: object
+  github_com_minisource_storage_internal_models.UpdateSettingRequest:
+    properties:
+      description:
+        type: string
+      value:
+        type: string
+    type: object
+  internal_handler.ErrorInfo:
+    properties:
+      code:
+        type: string
+      details:
+        type: string
+      message:
+        type: string
+    type: object
+  internal_handler.Response:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/internal_handler.ErrorInfo'
+      success:
+        type: boolean
+      traceId:
+        type: string
+    type: object
+host: localhost:5004
+info:
+  contact: {}
+  description: File storage and management service for Minisource
+  title: Storage Service API
+  version: "1.0"
+paths:
+  /api/v1/files:
+    get:
+      description: List files with filters
+      parameters:
+      - description: Folder ID
+        in: query
+        name: folder_id
+        type: string
+      - description: Filter by name
+        in: query
+        name: name
+        type: string
+      - description: Filter by mime type
+        in: query
+        name: mime_type
+        type: string
+      - description: Filter by file type (image, video, audio, document)
+        in: query
+        name: file_type
+        type: string
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: page_size
+        type: integer
+      - description: Sort by (name, size, created_at)
+        in: query
+        name: sort_by
+        type: string
+      - description: Sort order (asc, desc)
+        in: query
+        name: sort_order
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: List files
+      tags:
+      - files
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a new file to storage
+      parameters:
+      - description: File to upload
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Folder ID
+        in: formData
+        name: folder_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Upload a file
+      tags:
+      - files
+  /api/v1/files/{file_id}/shares:
+    get:
+      description: Get all share links for a file
+      parameters:
+      - description: File ID
+        in: path
+        name: file_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get shares by file
+      tags:
+      - shares
+  /api/v1/files/{id}:
+    delete:
+      description: Delete a file by ID
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Delete a file
+      tags:
+      - files
+    get:
+      description: Get file metadata by ID
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get a file
+      tags:
+      - files
+    patch:
+      consumes:
+      - application/json
+      description: Update file metadata
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.UpdateFileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Update a file
+      tags:
+      - files
+  /api/v1/files/{id}/copy:
+    post:
+      consumes:
+      - application/json
+      description: Copy a file to a new location
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Copy a file
+      tags:
+      - files
+  /api/v1/files/{id}/download:
+    get:
+      description: Download a file by ID
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Width (for images)
+        in: query
+        name: w
+        type: integer
+      - description: Height (for images)
+        in: query
+        name: h
+        type: integer
+      - description: Quality (for images, 1-100)
+        in: query
+        name: q
+        type: integer
+      - description: Format (jpeg, png, webp)
+        in: query
+        name: f
+        type: string
+      - description: Fit mode (contain, cover, fill)
+        in: query
+        name: fit
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Download a file
+      tags:
+      - files
+  /api/v1/files/{id}/thumbnail:
+    get:
+      description: Get a thumbnail for an image file
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thumbnail size
+        in: query
+        name: size
+        type: integer
+      produces:
+      - image/*
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get file thumbnail
+      tags:
+      - files
+  /api/v1/files/{id}/url:
+    get:
+      description: Get a download URL for a file
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Expiration in seconds
+        in: query
+        name: expires
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get file URL
+      tags:
+      - files
+  /api/v1/folders:
+    get:
+      description: List folders with filters
+      parameters:
+      - description: Parent folder ID
+        in: query
+        name: parent_id
+        type: string
+      - description: Filter by name
+        in: query
+        name: name
+        type: string
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: List folders
+      tags:
+      - folders
+    post:
+      consumes:
+      - application/json
+      description: Create a new folder
+      parameters:
+      - description: Create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.CreateFolderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Create a folder
+      tags:
+      - folders
+  /api/v1/folders/{id}:
+    delete:
+      description: Delete a folder and its contents
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Delete a folder
+      tags:
+      - folders
+    get:
+      description: Get folder by ID
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get a folder
+      tags:
+      - folders
+    patch:
+      consumes:
+      - application/json
+      description: Update folder metadata
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.UpdateFolderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Update a folder
+      tags:
+      - folders
+  /api/v1/folders/{id}/breadcrumb:
+    get:
+      description: Get the breadcrumb path for a folder
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get folder breadcrumb
+      tags:
+      - folders
+  /api/v1/folders/{id}/contents:
+    get:
+      description: Get files and subfolders in a folder
+      parameters:
+      - description: Folder ID (null for root)
+        in: path
+        name: id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get folder contents
+      tags:
+      - folders
+  /api/v1/folders/{id}/move:
+    post:
+      consumes:
+      - application/json
+      description: Move a folder to a new parent
+      parameters:
+      - description: Folder ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Move a folder
+      tags:
+      - folders
+  /api/v1/folders/tree:
+    get:
+      description: Get folder tree structure
+      parameters:
+      - description: Parent folder ID (null for root)
+        in: query
+        name: parent_id
+        type: string
+      - description: Tree depth (-1 for unlimited)
+        in: query
+        name: depth
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get folder tree
+      tags:
+      - folders
+  /api/v1/settings:
+    get:
+      description: List all settings for the tenant
+      parameters:
+      - description: Filter by key prefix
+        in: query
+        name: prefix
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: List settings
+      tags:
+      - settings
+    post:
+      consumes:
+      - application/json
+      description: Create a new setting
+      parameters:
+      - description: Create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.CreateSettingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Create a setting
+      tags:
+      - settings
+  /api/v1/settings/{id}:
+    delete:
+      description: Delete a setting by ID
+      parameters:
+      - description: Setting ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Delete a setting
+      tags:
+      - settings
+    patch:
+      consumes:
+      - application/json
+      description: Update a setting by ID
+      parameters:
+      - description: Setting ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.UpdateSettingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Update a setting
+      tags:
+      - settings
+  /api/v1/settings/key/{key}:
+    get:
+      description: Get a setting by its key
+      parameters:
+      - description: Setting key
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get setting by key
+      tags:
+      - settings
+  /api/v1/settings/upsert:
+    put:
+      consumes:
+      - application/json
+      description: Create or update a setting
+      parameters:
+      - description: Setting request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.CreateSettingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Upsert a setting
+      tags:
+      - settings
+  /api/v1/settings/usage:
+    get:
+      description: Get storage usage for the tenant
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get storage usage
+      tags:
+      - settings
+  /api/v1/shares:
+    get:
+      description: List share links created by the current user
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: List my shares
+      tags:
+      - shares
+    post:
+      consumes:
+      - application/json
+      description: Create a share link for a file
+      parameters:
+      - description: Create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.CreateShareRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Create a share
+      tags:
+      - shares
+  /api/v1/shares/{id}:
+    delete:
+      description: Delete a share link
+      parameters:
+      - description: Share ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Delete a share
+      tags:
+      - shares
+    get:
+      description: Get share details by ID
+      parameters:
+      - description: Share ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get a share
+      tags:
+      - shares
+  /api/v1/shares/{id}/deactivate:
+    post:
+      description: Deactivate a share link without deleting
+      parameters:
+      - description: Share ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Deactivate a share
+      tags:
+      - shares
+  /api/v1/uploads:
+    get:
+      description: List upload sessions for the current user
+      parameters:
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: List upload sessions
+      tags:
+      - uploads
+    post:
+      consumes:
+      - application/json
+      description: Create a new chunked upload session
+      parameters:
+      - description: Create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_minisource_storage_internal_models.CreateUploadSessionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Create upload session
+      tags:
+      - uploads
+  /api/v1/uploads/{id}:
+    delete:
+      description: Cancel an upload session and clean up
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Cancel upload
+      tags:
+      - uploads
+    get:
+      description: Get upload session status
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Get upload session
+      tags:
+      - uploads
+  /api/v1/uploads/{id}/chunks:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a file chunk
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Chunk index
+        in: formData
+        name: chunk_index
+        required: true
+        type: integer
+      - description: Chunk data
+        in: formData
+        name: chunk
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Upload chunk
+      tags:
+      - uploads
+  /api/v1/uploads/{id}/complete:
+    post:
+      description: Complete a chunked upload and create the file
+      parameters:
+      - description: Session ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Complete upload
+      tags:
+      - uploads
+  /health:
+    get:
+      description: Get the overall health status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Health check
+      tags:
+      - health
+  /health/storage:
+    get:
+      description: Get detailed storage provider health
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Storage health
+      tags:
+      - health
+  /live:
+    get:
+      description: Check if the service is alive
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Liveness check
+      tags:
+      - health
+  /ready:
+    get:
+      description: Check if the service is ready to accept requests
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Readiness check
+      tags:
+      - health
+  /share/{token}:
+    get:
+      description: Get information about a shared file
+      parameters:
+      - description: Share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Access shared file
+      tags:
+      - public
+  /share/{token}/download:
+    get:
+      description: Download a file through a share link
+      parameters:
+      - description: Share token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: Share password
+        in: query
+        name: password
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_handler.Response'
+      summary: Download shared file
+      tags:
+      - public
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
