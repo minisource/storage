@@ -53,7 +53,12 @@ func (a *StringArray) Scan(value interface{}) error {
 		*a = nil
 		return nil
 	}
-	return pq.Array(a).Scan(value)
+	var arr pq.StringArray
+	if err := arr.Scan(value); err != nil {
+		return err
+	}
+	*a = StringArray(arr)
+	return nil
 }
 
 // IntArray is a custom type for int[] columns
@@ -73,7 +78,16 @@ func (a *IntArray) Scan(value interface{}) error {
 		*a = nil
 		return nil
 	}
-	return pq.Array(a).Scan(value)
+	var arr pq.Int64Array
+	if err := arr.Scan(value); err != nil {
+		return err
+	}
+	out := make(IntArray, len(arr))
+	for i, v := range arr {
+		out[i] = int(v)
+	}
+	*a = out
+	return nil
 }
 
 // Contains checks if an int is in the IntArray

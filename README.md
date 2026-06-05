@@ -25,10 +25,21 @@ docker-compose -f docker-compose.dev.yml up -d
 
 ### Production
 
+Images are published to [Docker Hub](https://hub.docker.com/orgs/minisource/repositories) on every successful build to `main`.
+
+| Image | Tags |
+|-------|------|
+| `minisource/storage` | `latest`, commit SHA |
+
 ```bash
-# Build and start
-docker-compose up -d
+export TAG=latest
+docker compose -f docker-compose.prod.yml up -d
 ```
+
+### GitHub Actions secrets
+
+- `DOCKERHUB_USERNAME` — Docker Hub username
+- `DOCKERHUB_TOKEN` — Docker Hub access token
 
 ## API Endpoints
 

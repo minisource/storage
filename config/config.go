@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
@@ -86,6 +88,8 @@ type AuthConfig struct {
 }
 
 func LoadConfig() *Config {
+	_ = godotenv.Load()
+
 	return &Config{
 		Server: ServerConfig{
 			Port:         getEnv("SERVER_PORT", "5004"),

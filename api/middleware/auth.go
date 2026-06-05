@@ -5,7 +5,10 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/minisource/go-common/http/middleware"
+	"github.com/minisource/go-sdk/auth"
 )
+
+const defaultTenantID = "00000000-0000-0000-0000-000000000001"
 
 // AuthConfig represents authentication middleware configuration
 type AuthConfig struct {
@@ -15,17 +18,82 @@ type AuthConfig struct {
 	SkipPaths      []string
 }
 
-// AuthMiddleware creates an authentication middleware using go-common OAuth introspection
+// AuthMiddleware validates Bearer tokens via auth service /api/v1/tokens/validate.
 func AuthMiddleware(cfg AuthConfig) fiber.Handler {
-	return middleware.OAuthIntrospectionMiddleware(middleware.OAuthIntrospectionConfig{
-		Enabled:          true,
-		IntrospectionURL: cfg.AuthServiceURL + "/api/v1/oauth/introspect",
-		ClientID:         cfg.ClientID,
-		ClientSecret:     cfg.ClientSecret,
-		SkipPaths:        cfg.SkipPaths,
-		TokenLookup:      "header:Authorization",
-		AuthScheme:       "Bearer",
+	authClient := auth.NewClient(auth.ClientConfig{
+		BaseURL:      cfg.AuthServiceURL,
+		ClientID:     cfg.ClientID,
+		ClientSecret: cfg.ClientSecret,
 	})
+
+	return func(c *fiber.Ctx) error {
+		path := c.Path()
+		for _, skip := range cfg.SkipPaths {
+			if strings.HasPrefix(path, skip) {
+				return c.Next()
+			}
+		}
+
+		authHeader := c.Get("Authorization")
+		if authHeader == "" {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"success": false,
+				"error":   "Authorization header required",
+			})
+		}
+
+		parts := strings.SplitN(authHeader, " ", 2)
+		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"success": false,
+				"error":   "Invalid authorization header",
+			})
+		}
+
+		result, err := authClient.ValidateToken(c.Context(), parts[1])
+		if err != nil || result == nil || !result.Valid {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"success": false,
+				"error":   "Invalid or expired token",
+			})
+		}
+
+		scopes := result.Scopes
+		if len(scopes) == 0 {
+			scopes = append(append([]string{}, result.Roles...), result.Permissions...)
+		}
+		for _, s := range scopes {
+			if s == "super_admin" || s == "admin" || s == "*" {
+				scopes = append(scopes, "storage:read", "storage:write", "storage:delete", "storage:share", "storage:admin")
+				break
+			}
+		}
+
+		clientID := result.ClientID
+		if clientID == "" {
+			clientID = result.UserID
+		}
+
+		c.Locals("clientId", clientID)
+		c.Locals("scopes", scopes)
+
+		tenantID := c.Get("X-Tenant-ID")
+		if tenantID == "" {
+			tenantID = defaultTenantID
+		}
+		c.Locals("tenantId", tenantID)
+		c.Request().Header.Set("X-Tenant-ID", tenantID)
+
+		userID := result.UserID
+		if userID == "" {
+			userID = c.Get("X-User-ID")
+		}
+		if userID != "" {
+			c.Request().Header.Set("X-User-ID", userID)
+		}
+
+		return c.Next()
+	}
 }
 
 // ScopeMiddleware validates required scopes
@@ -38,32 +106,43 @@ func TenantMiddleware() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		tenantID, ok := c.Locals("tenantId").(string)
 		if !ok || tenantID == "" {
+			tenantID = c.Get("X-Tenant-ID")
+		}
+		if tenantID == "" {
+			tenantID = defaultTenantID
+			c.Locals("tenantId", tenantID)
+		}
+		if tenantID == "" {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"success": false,
 				"error":   "Tenant ID is required",
 			})
 		}
-
 		return c.Next()
 	}
 }
 
 // GetTenantID extracts tenant ID from context
 func GetTenantID(c *fiber.Ctx) string {
-	tenantID, ok := c.Locals("tenantId").(string)
-	if !ok {
-		return ""
+	if tenantID, ok := c.Locals("tenantId").(string); ok && tenantID != "" {
+		return tenantID
 	}
-	return tenantID
+	return c.Get("X-Tenant-ID")
 }
 
 // GetClientID extracts client ID from context
 func GetClientID(c *fiber.Ctx) string {
+	if clientID, ok := c.Locals("clientId").(string); ok {
+		return clientID
+	}
 	return middleware.GetClientIDFromContext(c)
 }
 
 // GetScopes extracts scopes from context
 func GetScopes(c *fiber.Ctx) []string {
+	if scopes, ok := c.Locals("scopes").([]string); ok {
+		return scopes
+	}
 	return middleware.GetScopesFromContext(c)
 }
 
@@ -78,16 +157,12 @@ func HasScope(c *fiber.Ctx, scope string) bool {
 	return false
 }
 
-// GetUserID extracts user ID from context (if available in OAuth token)
+// GetUserID extracts user ID from request headers or token validation context.
 func GetUserID(c *fiber.Ctx) string {
-	introspection := middleware.GetIntrospectionFromContext(c)
-	if introspection == nil {
-		return ""
-	}
-	if userID, ok := introspection.Extra["user_id"].(string); ok {
+	if userID := c.Get("X-User-ID"); userID != "" {
 		return userID
 	}
-	return introspection.Subject
+	return ""
 }
 
 // RequireScopes is an alias for ScopeMiddleware
@@ -99,7 +174,7 @@ func RequireScopes(scopes ...string) fiber.Handler {
 func RequireAnyScope(scopes ...string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		clientScopes := GetScopes(c)
-		
+
 		for _, scope := range scopes {
 			for _, clientScope := range clientScopes {
 				if clientScope == scope || clientScope == "*" {

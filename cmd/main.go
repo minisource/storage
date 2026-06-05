@@ -41,6 +41,11 @@ func main() {
 	}
 	log.Println("Connected to database")
 
+	if err := database.AutoMigrate(db); err != nil {
+		log.Fatalf("Failed to run database migrations: %v", err)
+	}
+	log.Println("Database migrations applied")
+
 	// Create storage manager
 	storageManager, err := storage.NewManager(cfg.Storage)
 	if err != nil {

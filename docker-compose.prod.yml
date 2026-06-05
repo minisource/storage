@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   storage:
-    image: ${DOCKER_REGISTRY:-}storage-service:${VERSION:-latest}
+    image: minisource/storage:${TAG:-latest}
     container_name: storage-service-prod
     restart: always
     ports:
