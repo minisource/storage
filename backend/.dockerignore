@@ -1,0 +1,31 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local data / runtime artifacts
+data/
+uploads/
+logs/
+tmp/
+bin/
+*.log
+*.exe
+*.exe~
+*.dll
+*.so
+
+# VCS
+.git
+.gitignore
+.dockerignore
+
+# Go build/test artifacts
+*.test
+*.out
+coverage.*
+
+# Docs & tooling (not needed in image)
+docs/
+Makefile
+storage.exe~
